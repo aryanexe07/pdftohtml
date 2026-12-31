@@ -1,4 +1,4 @@
-# SpatiaTable AI — PDF to HTML Table Engine
+# PDF to HTML Table Engine
 
 A personal open-source project by **Aryan** that converts digital PDF invoices and structured documents into layout-accurate, responsive HTML tables using spatial coordinate clustering and 3-zone semantic separation.
 
