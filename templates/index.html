@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpatiaTable AI - PDF Invoice to HTML Table Converter</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap"
+        rel="stylesheet">
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar Dashboard -->
+        <header class="app-header">
+            <div class="logo">
+                <i class="fa-solid fa-table-cells-large logo-icon"></i>
+                <div class="logo-text">
+                    <h1>SpatiaTable <span>AI</span></h1>
+                    <p>High-Fidelity PDF to HTML Table Engine &middot; by Aryan</p>
+                </div>
+            </div>
+            <div class="app-actions">
+                <button id="theme-toggle" class="btn-icon" title="Toggle Theme">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="workspace">
+            <!-- Left Panel: Tuning Control Panel -->
+            <section class="control-panel panel glass">
+                <h2 class="panel-title"><i class="fa-solid fa-sliders"></i> Extraction Controls</h2>
+                <div class="panel-body">
+
+                    <!-- File Upload Box -->
+                    <div class="upload-zone" id="upload-zone">
+                        <input type="file" id="pdf-file-input" accept="application/pdf" style="display: none;">
+                        <div class="upload-content">
+                            <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                            <h3>Drag & drop invoice PDF</h3>
+                            <p>or <span>browse files</span></p>
+                            <span class="file-limits">Supports digital PDF invoices (Max 16MB)</span>
+                        </div>
+                    </div>
+
+                    <!-- Selected File Status -->
+                    <div class="file-status hidden" id="file-status">
+                        <div class="file-info">
+                            <i class="fa-solid fa-file-pdf pdf-status-icon"></i>
+                            <div class="file-details">
+                                <span class="file-name" id="selected-file-name">invoice.pdf</span>
+                                <span class="file-meta" id="selected-file-meta">Page 1 of 1</span>
+                            </div>
+                        </div>
+                        <button class="btn-icon remove-file-btn" id="remove-file-btn" title="Remove File">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+
+                    <!-- Settings Controls -->
+                    <div class="settings-group disabled-control" id="settings-group">
+
+                        <!-- Page Selection -->
+                        <div class="setting-item">
+                            <div class="setting-header">
+                                <label for="page-select"><i class="fa-solid fa-book-open"></i> Process Page</label>
+                                <span class="page-indicator" id="page-indicator">Page 1/1</span>
+                            </div>
+                            <div class="page-controls">
+                                <button class="btn btn-nav" id="prev-page-btn" disabled><i
+                                        class="fa-solid fa-chevron-left"></i></button>
+                                <input type="number" id="page-select" value="1" min="1" max="1" step="1">
+                                <button class="btn btn-nav" id="next-page-btn" disabled><i
+                                        class="fa-solid fa-chevron-right"></i></button>
+                            </div>
+                        </div>
+
+                        <!-- Extraction Mode -->
+                        <div class="setting-item">
+                            <label class="setting-label"><i class="fa-solid fa-layer-group"></i> Extraction
+                                Algorithm</label>
+                            <div class="segmented-control">
+                                <input type="radio" id="mode-grid" name="extraction-mode" value="grid" checked>
+                                <label for="mode-grid" class="seg-label"
+                                    title="Reconstructs visual spacing, alignment, and coordinate shapes as a single layout HTML table.">
+                                    <i class="fa-solid fa-table"></i> Grid Layout
+                                </label>
+
+                                <input type="radio" id="mode-semantic" name="extraction-mode" value="semantic">
+                                <label for="mode-semantic" class="seg-label"
+                                    title="Identifies and isolates pure tabular data, extracting raw tables from structural elements.">
+                                    <i class="fa-solid fa-database"></i> Semantic Tables
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Table Style Preset -->
+                        <div class="setting-item">
+                            <label for="style-preset"><i class="fa-solid fa-palette"></i> CSS Styling Theme</label>
+                            <select id="style-preset">
+                                <option value="modern">Modern Violet & Slate</option>
+                                <option value="classic">Classic Monochromatic</option>
+                                <option value="minimal">Minimalist Borderless</option>
+                                <option value="warm">Warm Amber & Cream</option>
+                            </select>
+                        </div>
+
+                        <!-- Layout Threshold Tuning (Grid Mode Only) -->
+                        <div class="tuning-section" id="tuning-section">
+                            <h3 class="tuning-title"><i class="fa-solid fa-gears"></i> Spatial Alignment Tuning</h3>
+
+                            <!-- Row Tolerance -->
+                            <div class="slider-item">
+                                <div class="slider-labels">
+                                    <label for="row-tolerance">Row Alignment Tol</label>
+                                    <span class="val-badge" id="row-tol-val">4.0 pt</span>
+                                </div>
+                                <input type="range" id="row-tolerance" min="1.0" max="15.0" step="0.5" value="4.0">
+                                <span class="slider-desc">Tolerates slight text vertical misalignments. Lower for
+                                    tighter spacing, higher to merge lines.</span>
+                            </div>
+
+                            <!-- Column Tolerance -->
+                            <div class="slider-item">
+                                <div class="slider-labels">
+                                    <label for="col-tolerance">Column Alignment Tol</label>
+                                    <span class="val-badge" id="col-tol-val">6.0 pt</span>
+                                </div>
+                                <input type="range" id="col-tolerance" min="1.0" max="25.0" step="0.5" value="6.0">
+                                <span class="slider-desc">Combines text columns horizontally. Adjust to separate columns
+                                    correctly.</span>
+                            </div>
+
+                            <!-- Word Gap Tolerance -->
+                            <div class="slider-item">
+                                <div class="slider-labels">
+                                    <label for="word-gap">Word Spacing Gap</label>
+                                    <span class="val-badge" id="word-gap-val">10.0 pt</span>
+                                </div>
+                                <input type="range" id="word-gap" min="2.0" max="30.0" step="0.5" value="10.0">
+                                <span class="slider-desc">Max horizontal distance to group single words into text
+                                    boxes.</span>
+                            </div>
+
+                            <!-- Font Scale -->
+                            <div class="slider-item">
+                                <div class="slider-labels">
+                                    <label for="font-scale">Font Size Scale</label>
+                                    <span class="val-badge" id="font-scale-val">1.0x</span>
+                                </div>
+                                <input type="range" id="font-scale" min="0.5" max="2.0" step="0.1" value="1.0">
+                                <span class="slider-desc">Scales text size in the output layout to match font styling
+                                    perfectly.</span>
+                            </div>
+                        </div>
+
+                        <!-- Convert / Apply Action Button -->
+                        <button class="btn btn-primary btn-block" id="convert-btn">
+                            <i class="fa-solid fa-arrows-rotate btn-spinner spinner hidden" id="convert-spinner"></i>
+                            <span id="convert-btn-text"><i class="fa-solid fa-bolt"></i> Extract Table Layout</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: Side-by-Side Workbench -->
+            <section class="workbench single-panel" id="workbench">
+
+                <!-- PDF Preview Panel (Hidden by default, can be toggled) -->
+                <div class="preview-panel panel glass hidden" id="pdf-panel">
+                    <div class="panel-title-with-actions">
+                        <h2 class="panel-title"><i class="fa-solid fa-file-invoice"></i> Original Invoice PDF</h2>
+                        <div class="panel-header-actions">
+                            <a id="open-pdf-external" href="#" target="_blank" class="btn-icon btn-sm hidden" title="Open PDF in new tab">
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            </a>
+                            <button class="btn-icon btn-sm" id="close-pdf-panel-btn" title="Hide PDF Preview">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="panel-body pdf-viewer-container" id="pdf-viewer-container">
+                        <div class="empty-viewer-state">
+                            <i class="fa-solid fa-arrow-left pulse"></i>
+                            <p>Upload a PDF on the left panel to begin analysis</p>
+                        </div>
+                        <iframe id="pdf-preview-iframe" class="hidden" src="" frameborder="0"></iframe>
+                    </div>
+                </div>
+
+                <!-- HTML Output Panel (Shows full width when PDF panel is hidden) -->
+                <div class="preview-panel panel glass" id="html-panel">
+                    <div class="panel-title-with-actions">
+                        <div class="panel-header-left">
+                            <h2 class="panel-title"><i class="fa-solid fa-code"></i> Generated HTML Table</h2>
+                            <button class="btn btn-secondary btn-sm" id="toggle-pdf-btn" title="Toggle PDF Preview (Split View)">
+                                <i class="fa-solid fa-table-columns"></i>
+                                <span id="toggle-pdf-btn-text">Split View</span>
+                            </button>
+                        </div>
+                        <div class="workbench-tabs" id="output-tabs">
+                            <button class="tab-btn active" data-tab="live"><i class="fa-solid fa-eye"></i>
+                                Preview</button>
+                            <button class="tab-btn" data-tab="code"><i class="fa-solid fa-code"></i> Source</button>
+                        </div>
+                    </div>
+                    <div class="panel-body html-viewer-container" id="html-viewer-container">
+                        <!-- Loading State -->
+                        <div class="loading-overlay hidden" id="loading-overlay">
+                            <div class="spinner-container">
+                                <div class="loading-spinner"></div>
+                                <p>Extracting spatial coordinates and structural grids...</p>
+                            </div>
+                        </div>
+
+                        <!-- Empty State -->
+                        <div class="empty-viewer-state" id="html-empty-state">
+                            <i class="fa-solid fa-table-list"></i>
+                            <p>HTML table visualization will render here</p>
+                        </div>
+
+                        <!-- Tab: Live Preview (Iframe Sandboxed) -->
+                        <div class="tab-content" id="tab-live">
+                            <iframe id="html-preview-iframe" sandbox="allow-same-origin allow-scripts"
+                                frameborder="0"></iframe>
+                        </div>
+
+                        <!-- Tab: Source Code -->
+                        <div class="tab-content hidden" id="tab-code">
+                            <div class="code-header">
+                                <button class="btn btn-secondary btn-sm" id="copy-code-btn">
+                                    <i class="fa-solid fa-copy"></i> Copy Code
+                                </button>
+                            </div>
+                            <pre><code id="code-block" class="language-html"></code></pre>
+                        </div>
+                    </div>
+
+                    <!-- Footer Action Bar -->
+                    <div class="action-footer glass disabled-control" id="action-footer">
+                        <div class="footer-filename">
+                            <i class="fa-solid fa-file-code"></i> <span id="export-filename-lbl">invoice.html</span>
+                        </div>
+                        <div class="footer-actions">
+                            <button class="btn btn-secondary" id="open-window-btn"><i
+                                    class="fa-solid fa-arrow-up-right-from-square"></i> Open Fullscreen</button>
+                            <button class="btn btn-success" id="download-btn"><i class="fa-solid fa-download"></i>
+                                Export HTML Table</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Toast Notifications -->
+        <div class="toast-container" id="toast-container"></div>
+    </div>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+
+</html>
